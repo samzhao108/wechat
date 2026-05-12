@@ -63,6 +63,7 @@ type PreOrder struct {
 	TradeType  string `xml:"trade_type,omitempty"`
 	PrePayID   string `xml:"prepay_id,omitempty"`
 	CodeURL    string `xml:"code_url,omitempty"`
+	MWebURL    string `xml:"mweb_url,omitempty"`
 	ErrCode    string `xml:"err_code,omitempty"`
 	ErrCodeDes string `xml:"err_code_des,omitempty"`
 }
@@ -165,6 +166,9 @@ func (pcf *Pay) PrePayOrder(p *Params) (payOrder PreOrder, err error) {
 	param["attach"] = p.Attach
 	param["goods_tag"] = p.GoodsTag
 	param["notify_url"] = notifyURL
+	if p.TradeType == "NATIVE" {
+		param["product_id"] = p.OutTradeNo
+	}
 
 	bizKey := "&key=" + pcf.PayKey
 	str := orderParam(param, bizKey)
@@ -185,6 +189,9 @@ func (pcf *Pay) PrePayOrder(p *Params) (payOrder PreOrder, err error) {
 		Detail:         p.Detail,
 		Attach:         p.Attach,
 		GoodsTag:       p.GoodsTag,
+	}
+	if p.TradeType == "NATIVE" {
+		request.ProductID = p.OutTradeNo
 	}
 	rawRet, err := util.PostXML(payGateway, request)
 	if err != nil {
@@ -208,7 +215,7 @@ func (pcf *Pay) PrePayOrder(p *Params) (payOrder PreOrder, err error) {
 }
 
 // PrePayID will request wechat merchant api and request for a pre payment order id
-func (pcf *Pay) PrePayID(p *Params) (prePayID string, err error) {
+func (pcf *Pay) PrePayID(p *Params) (prePayID, mWebUrl string, err error) {
 	order, err := pcf.PrePayOrder(p)
 	if err != nil {
 		return
@@ -217,6 +224,7 @@ func (pcf *Pay) PrePayID(p *Params) (prePayID string, err error) {
 		err = errors.New("empty prepayid")
 	}
 	prePayID = order.PrePayID
+	mWebUrl = order.MWebURL
 	return
 }
 
