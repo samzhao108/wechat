@@ -49,6 +49,7 @@ type Config struct {
 	SignType  string `json:"signType"`
 	Package   string `json:"package"`
 	PaySign   string `json:"paySign"`
+	CodeURL   string `json:"code_url,omitempty"`
 }
 
 // PreOrder 是 unifie order 接口的返回
